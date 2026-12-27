@@ -16,7 +16,7 @@ export default function EnquiryPage() {
   const navigate = useNavigate()
 
   const product = getProductById(id)
-  const [form, setForm] = useState({ quantity: '', targetPrice: '', destination: '', message: '' })
+  const [form, setForm] = useState({ tradeType: 'import', quantity: '', targetPrice: '', destination: '', message: '' })
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
 
@@ -62,6 +62,7 @@ export default function EnquiryPage() {
     if (Object.keys(next).length > 0) return
 
     addEnquiry({
+      tradeType: form.tradeType || 'import',
       productId: product.id,
       productName: product.name[language] || product.name.en,
       buyerName: user.name,
@@ -112,6 +113,20 @@ export default function EnquiryPage() {
                 <p className="mt-2 text-sm text-muted">{t('enquiry.subtitle')}</p>
 
                 <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+                  <div>
+                    <label htmlFor="enq-trade-type" className="mb-1.5 block text-xs font-bold text-forest-900">
+                      Trade Type (Import / Export) *
+                    </label>
+                    <select
+                      id="enq-trade-type"
+                      value={form.tradeType}
+                      onChange={(e) => setField('tradeType', e.target.value)}
+                      className="input-field"
+                    >
+                      <option value="import">Import Enquiry</option>
+                      <option value="export">Export Enquiry</option>
+                    </select>
+                  </div>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="enq-quantity" className="mb-1.5 block text-xs font-bold text-forest-900">

@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { AuthProvider } from './context/AuthContext'
 import { DataProvider } from './context/DataContext'
@@ -14,7 +14,16 @@ import RegisterPage from './pages/RegisterPage'
 import EnquiryPage from './pages/EnquiryPage'
 import DashboardPage from './pages/DashboardPage'
 import ImporterOnboardingPage from './pages/ImporterOnboardingPage'
+import AdminPage from './pages/AdminPage'
 import NotFoundPage from './pages/NotFoundPage'
+
+function FallbackRoute() {
+  const { pathname } = useLocation()
+  if (pathname.toLowerCase().startsWith('/admin')) {
+    return <AdminPage />
+  }
+  return <NotFoundPage />
+}
 
 export default function App() {
   return (
@@ -35,7 +44,10 @@ export default function App() {
                 <Route path="/enquiry/:id" element={<EnquiryPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/importer-onboarding" element={<ImporterOnboardingPage />} />
-                <Route path="*" element={<NotFoundPage />} />
+                <Route path="/admin" element={<AdminPage />} />
+                <Route path="/admin/*" element={<AdminPage />} />
+                <Route path="/admin-panel" element={<AdminPage />} />
+                <Route path="*" element={<FallbackRoute />} />
               </Route>
             </Routes>
           </BrowserRouter>

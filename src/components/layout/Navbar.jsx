@@ -13,6 +13,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const isAdminRoute = location.pathname.toLowerCase().startsWith('/admin')
 
   useEffect(() => {
     setMobileOpen(false)
@@ -101,24 +102,26 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) =>
-                `relative px-3.5 py-2 text-sm font-medium transition ${
-                  isActive ? 'text-forest-900' : 'text-forest-900/75 hover:text-forest-900'
-                } after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:bg-gold-400 after:transition-opacity ${
-                  isActive ? 'after:opacity-100' : 'after:opacity-0'
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
+        {!isAdminRoute && (
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={({ isActive }) =>
+                  `relative px-3.5 py-2 text-sm font-medium transition ${
+                    isActive ? 'text-forest-900' : 'text-forest-900/75 hover:text-forest-900'
+                  } after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:bg-gold-400 after:transition-opacity ${
+                    isActive ? 'after:opacity-100' : 'after:opacity-0'
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
 
         <div className="hidden items-center gap-2.5 lg:flex">
           <LanguageSelector />
@@ -152,21 +155,22 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="border-t border-forest-800/10 bg-cream shadow-card lg:hidden">
           <div className="container-page flex flex-col gap-1 py-4">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  `rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    isActive ? 'bg-forest-800 text-white' : 'text-forest-900 hover:bg-forest-50'
-                  }`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-            <div className="mt-3 flex flex-col gap-2 border-t border-forest-800/10 pt-4">
+            {!isAdminRoute &&
+              links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  className={({ isActive }) =>
+                    `rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                      isActive ? 'bg-forest-800 text-white' : 'text-forest-900 hover:bg-forest-50'
+                    }`
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            <div className={!isAdminRoute ? 'mt-3 flex flex-col gap-2 border-t border-forest-800/10 pt-4' : 'flex flex-col gap-2'}>
               {user ? (
                 <>
                   <div className="px-2 text-xs text-muted">

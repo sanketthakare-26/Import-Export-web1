@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useData } from '../context/DataContext'
 import Container from '../components/ui/Container'
 
 export default function ContactPage() {
   const { t } = useLanguage()
+  const { addEnquiry } = useData()
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
@@ -23,7 +25,22 @@ export default function ContactPage() {
     e.preventDefault()
     const next = validate()
     setErrors(next)
-    if (Object.keys(next).length === 0) setSent(true)
+    if (Object.keys(next).length === 0) {
+      addEnquiry({
+        tradeType: form.subject.toLowerCase().includes('export') ? 'export' : 'import',
+        productId: '',
+        productName: form.subject.trim(),
+        buyerName: form.name.trim(),
+        buyerEmail: form.email.trim(),
+        buyerCountry: 'Web Contact',
+        destination: 'General Enquiry',
+        quantity: 1,
+        targetPrice: null,
+        message: form.message.trim(),
+        status: 'pending',
+      })
+      setSent(true)
+    }
   }
 
   const setField = (key, value) => {

@@ -2,6 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 const USERS_KEY = 'gat.users'
 const SESSION_KEY = 'gat.session'
+const ADMIN_SESSION_KEY = 'gat.adminSession'
+const ADMIN_EMAIL = 'example@gmail.com'
+const ADMIN_PASSWORD = '1234567890'
 const AuthContext = createContext(null)
 
 function readJSON(key, fallback) {
@@ -16,6 +19,7 @@ function readJSON(key, fallback) {
 export function AuthProvider({ children }) {
   const [users, setUsers] = useState(() => readJSON(USERS_KEY, []))
   const [user, setUser] = useState(() => readJSON(SESSION_KEY, null))
+  const [adminUser, setAdminUser] = useState(() => readJSON(ADMIN_SESSION_KEY, null))
 
   useEffect(() => {
     try {
@@ -33,6 +37,15 @@ export function AuthProvider({ children }) {
       // ignore
     }
   }, [user])
+
+  useEffect(() => {
+    try {
+      if (adminUser) localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(adminUser))
+      else localStorage.removeItem(ADMIN_SESSION_KEY)
+    } catch {
+      // ignore
+    }
+  }, [adminUser])
 
   const login = useCallback(
     (phoneOrEmail, password) => {
@@ -73,9 +86,38 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => setUser(null), [])
 
+  const loginAdmin = useCallback((email, password) => {
+    const cleanedEmail = String(email || '').trim().toLowerCase()
+    const rawPassword = String(password || '').trim()
+    if (cleanedEmail === ADMIN_EMAIL && rawPassword === ADMIN_PASSWORD) {
+      const session = {
+        id: 'admin_1',
+        name: 'Trade Administrator',
+        email: ADMIN_EMAIL,
+        role: 'admin',
+        loggedInAt: new Date().toISOString(),
+      }
+      setAdminUser(session)
+      return { ok: true, admin: session }
+    }
+    return { ok: false, reason: 'invalid' }
+  }, [])
+
+  const logoutAdmin = useCallback(() => setAdminUser(null), [])
+
   const value = useMemo(
-    () => ({ user, login, register, logout, isAuthenticated: Boolean(user) }),
-    [user, login, register, logout],
+    () => ({
+      user,
+      login,
+      register,
+      logout,
+      isAuthenticated: Boolean(user),
+      adminUser,
+      isAdmin: Boolean(adminUser),
+      loginAdmin,
+      logoutAdmin,
+    }),
+    [user, login, register, logout, adminUser, loginAdmin, logoutAdmin],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
